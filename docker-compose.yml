@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: codebuddy-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-password}
+      MONGO_INITDB_DATABASE: codebuddy
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - codebuddy-network
+
+  # Backend Server
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: codebuddy-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      NODE_ENV: ${NODE_ENV:-production}
+      MONGODB_URI: mongodb://admin:${MONGO_PASSWORD:-password}@mongodb:27017/codebuddy?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key}
+      JUDGE0_API_KEY: ${JUDGE0_API_KEY}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-default-encryption-key}
+    depends_on:
+      - mongodb
+    networks:
+      - codebuddy-network
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  # Frontend Server
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: codebuddy-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    depends_on:
+      - backend
+    networks:
+      - codebuddy-network
+
+  # Redis Cache (Optional)
+  redis:
+    image: redis:7-alpine
+    container_name: codebuddy-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - codebuddy-network
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mongodb_data:
+  mongodb_config:
+  redis_data:
+
+networks:
+  codebuddy-network:
+    driver: bridge

@@ -1,0 +1,29 @@
+# Universal Python IDE Container - CodeDude
+# Full Python image (has build tools pre-installed, much faster than slim)
+FROM python:3.11
+
+WORKDIR /code
+
+# Install all Python packages (data science, ML, web frameworks, audio, etc)
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir \
+    numpy pandas scipy scikit-learn \
+    matplotlib seaborn plotly \
+    requests beautifulsoup4 lxml \
+    flask django fastapi uvicorn \
+    pymongo pymysql psycopg2-binary \
+    pillow opencv-python \
+    nltk spacy regex pydantic \
+    SpeechRecognition pydub librosa \
+    pytest black pylint flake8 \
+    aiohttp httpx \
+    torch torchvision torchaudio \
+    tensorflow keras \
+    jupyter notebook ipython \
+    pytest-asyncio \
+    dotenv pyyaml \
+    xgboost lightgbm catboost \
+    optuna hyperopt shap
+
+ENV PYTHONUNBUFFERED=1
+CMD ["python"]
